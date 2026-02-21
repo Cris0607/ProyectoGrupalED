@@ -11,6 +11,8 @@ public class NodoLista<T> {
         return data;
     }
 
+    public void setData(T data) { this.data = data; }
+
     public NodoLista<T> getNext() {
         return next;
     }

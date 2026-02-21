@@ -1,6 +1,7 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Comparator;
 
 public class Main {
     public static void main(String[] args) throws Exception {
@@ -23,9 +24,9 @@ public class Main {
 
         Files.writeString(ent,
                 "E1,A1,2024-01-09,80\n" +
-                        "E1,A3,2024-04-30,80\n" +     //misma nota en 2 actividades
+                        "E1,A3,2024-04-30,80\n" +
                         "E2,A1,2024-01-10,50\n" +
-                        "E2,A2,2026-11-30,NA\n" +     //sin calificar
+                        "E2,A2,2026-11-30,NA\n" +
                         "E3,A2,2026-11-29,100\n"
         );
 
@@ -37,8 +38,38 @@ public class Main {
         System.out.println("Actividades -> Entregas");
         System.out.println(curso.getActividadesEntregas());
 
-        //Cálculo agregado (infijo con tokens separados por espacios)
-        //Nota Promedio Tarea+Proyecto: ( A1 + A3 ) / 2
+
+        //Parte 1
+
+
+        Comparator<Estudiante> compEst = new Comparator<Estudiante>() {
+            @Override
+            public int compare(Estudiante e1, Estudiante e2) {
+                return e1.getId().compareTo(e2.getId());
+            }
+        };
+
+        curso.getEstudiantesEntregas()
+                .reemplazarEnSecundariaSiPrincipalMenor(
+                        new Estudiante("E3", "", ""),
+                        new Entrega("E1","A1",LocalDate.now(),80.0),
+                        new Entrega("E1","A1",LocalDate.now(),0.0),
+                        compEst
+                );
+
+        System.out.println("Sustentacion Parte 1:");
+        System.out.println(curso.getEstudiantesEntregas());
+
+
+
+        //Parte 2
+        curso.reemplazarNotasPorMes(1, 50, 70);
+
+        System.out.println("Sustentacion Parte 2:");
+        System.out.println(curso.getActividadesEntregas());
+
+
+
         curso.addCalculo(new CalculoAgregado("C1", "Promedio A1+A3", "( A1 + A3 ) / 2"));
 
         System.out.println("Consulta: Actividades vencidas (hoy=2025-01-01)");
@@ -68,7 +99,6 @@ public class Main {
         System.out.println("Consulta: Cálculos que involucran A1");
         System.out.println(curso.calculosQueInvolucranActividad("A1"));
 
-        //Reporte: seleccionar columnas
         ListaEnlazada<String> actsSel = new ListaEnlazada<>();
         actsSel.addLast("A1");
         actsSel.addLast("A3");
@@ -76,7 +106,7 @@ public class Main {
         ListaEnlazada<String> calsSel = new ListaEnlazada<>();
         calsSel.addLast("C1");
 
-        System.out.println("Reportee (A1,A3 + C1)");
+        System.out.println("Reporte (A1,A3 + C1)");
         System.out.println(curso.generarReporte(actsSel, calsSel));
     }
 }

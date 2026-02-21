@@ -17,6 +17,7 @@ public class Entrega {
     public String getActividadId() { return actividadId; }
     public LocalDate getFechaEnvio() { return fechaEnvio; }
     public Double getNota() { return nota; }
+    public void setNota(Double nota) { this.nota = nota; }
 
     public boolean estaCalificada() { return nota != null; }
 

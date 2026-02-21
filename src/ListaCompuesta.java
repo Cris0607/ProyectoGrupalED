@@ -1,3 +1,5 @@
+import java.util.Comparator;
+
 public class ListaCompuesta<P, S> {
     private NodoCompuesto<P, S> head, tail;
     private int size;
@@ -86,6 +88,19 @@ public class ListaCompuesta<P, S> {
             if (eq.iguales(i.getData(), x)) return true;
         }
         return false;
+    }
+
+    public void reemplazarEnSecundariaSiPrincipalMenor(P a, S b, S c, Comparator<P> comp) {
+        for (NodoCompuesto<P, S> i = this.head; i != null; i = i.getNext()) {
+            if (comp.compare(i.getPrincipal(), a) < 0) {
+                for (NodoLista<S> j = i.getSecundaria().getHead(); j != null; j = j.getNext()) {
+                    S dato = j.getData();
+                    if (dato == null ? b == null : dato.equals(b)) {
+                        j.setData(c);
+                    }
+                }
+            }
+        }
     }
 
     @Override

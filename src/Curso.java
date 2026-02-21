@@ -247,4 +247,19 @@ public class Curso {
         }
         return vistos.size();
     }
+
+
+    public void reemplazarNotasPorMes(int mes, double notaActual, double notaNueva) {
+        for (NodoCompuesto<Actividad, Entrega> a = actividadesEntregas.getHead(); a != null; a = a.getNext()) {
+            Actividad act = a.getPrincipal();
+            if (act.getFechaLimite().getMonthValue() == mes) {
+                for (NodoLista<Entrega> e = a.getSecundaria().getHead(); e != null; e = e.getNext()) {
+                    Entrega ent = e.getData();
+                    if (ent.getNota() != null && Double.compare(ent.getNota(), notaActual) == 0) {
+                        ent.setNota(notaNueva);
+                    }
+                }
+            }
+        }
+    }
 }
