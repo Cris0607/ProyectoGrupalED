@@ -4,29 +4,24 @@ public class Entrega {
     private String estudianteId;
     private String actividadId;
     private LocalDate fechaEnvio;
-    private int nota; // -1 = sin calificar
+    private Double nota; // null = sin calificar
 
-    public Entrega(String estudianteId, String actividadId, LocalDate fechaEnvio, int nota) {
+    public Entrega(String estudianteId, String actividadId, LocalDate fechaEnvio, Double nota) {
         this.estudianteId = estudianteId;
         this.actividadId = actividadId;
         this.fechaEnvio = fechaEnvio;
         this.nota = nota;
     }
 
-    public String getEstudianteId() {
-        return estudianteId;
-    }
+    public String getEstudianteId() { return estudianteId; }
+    public String getActividadId() { return actividadId; }
+    public LocalDate getFechaEnvio() { return fechaEnvio; }
+    public Double getNota() { return nota; }
 
-    public String getActividadId() {
-        return actividadId;
-    }
-
-    public int getNota() {
-        return nota;
-    }
+    public boolean estaCalificada() { return nota != null; }
 
     @Override
     public String toString() {
-        return "(" + estudianteId + "," + actividadId + ", envio:" + fechaEnvio + ", nota:" + nota + ")";
+        return "(" + estudianteId + "," + actividadId + ",envio:" + fechaEnvio + ",nota:" + (nota==null?"NA":nota) + ")";
     }
 }

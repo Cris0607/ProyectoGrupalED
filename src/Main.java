@@ -5,42 +5,78 @@ import java.time.LocalDate;
 public class Main {
     public static void main(String[] args) throws Exception {
 
-        Path estudiantes = Path.of("estudiantes.csv");
-        Path actividades = Path.of("actividades.csv");
-        Path entregas = Path.of("entregas.csv");
+        Path est = Path.of("estudiantes.csv");
+        Path act = Path.of("actividades.csv");
+        Path ent = Path.of("entregas.csv");
 
-        Files.writeString(estudiantes,
+        Files.writeString(est,
                 "E1,Ana,Perez\n" +
                         "E2,Luis,Gomez\n" +
                         "E3,Sofia,Ramos\n"
         );
 
-        Files.writeString(actividades,
-                "A1,Tarea 1,2024-01-10\n" +
-                        "A2,Examen 1,2026-12-01\n" +
-                        "A3,Proyecto,2024-05-01\n"
+        Files.writeString(act,
+                "A1,Tarea 1,2024-01-10,100\n" +
+                        "A2,Examen 1,2026-12-01,100\n" +
+                        "A3,Proyecto,2024-05-01,100\n"
         );
 
-        Files.writeString(entregas,
+        Files.writeString(ent,
                 "E1,A1,2024-01-09,80\n" +
-                        "E1,A3,2024-04-30,80\n" +   // misma nota (80) en A1 y A3 -> E1 debe salir en consulta 2
+                        "E1,A3,2024-04-30,80\n" +     //misma nota en 2 actividades
                         "E2,A1,2024-01-10,50\n" +
-                        "E2,A2,2026-11-30,-1\n" +   // sin calificar
+                        "E2,A2,2026-11-30,NA\n" +     //sin calificar
                         "E3,A2,2026-11-29,100\n"
         );
 
-        Curso curso = CargadorCurso.cargarCurso("estudiantes.csv", "actividades.csv", "entregas.csv");
+        Curso curso = CargadorCurso.cargar("estudiantes.csv", "actividades.csv", "entregas.csv");
 
-        System.out.println("=== ListaCompuesta Estudiantes -> Entregas ===");
-        System.out.println(curso.getEstudiantes());
+        System.out.println("Estudiantes -> Entregas");
+        System.out.println(curso.getEstudiantesEntregas());
 
-        System.out.println("=== ListaCompuesta Actividades -> Entregas ===");
-        System.out.println(curso.getActividades());
+        System.out.println("Actividades -> Entregas");
+        System.out.println(curso.getActividadesEntregas());
 
-        System.out.println("=== Consulta 1: Actividades vencidas (hoy=2025-01-01) ===");
+        //Cálculo agregado (infijo con tokens separados por espacios)
+        //Nota Promedio Tarea+Proyecto: ( A1 + A3 ) / 2
+        curso.addCalculo(new CalculoAgregado("C1", "Promedio A1+A3", "( A1 + A3 ) / 2"));
+
+        System.out.println("Consulta: Actividades vencidas (hoy=2025-01-01)");
         System.out.println(curso.actividadesVencidas(LocalDate.of(2025, 1, 1)));
 
-        System.out.println("=== Consulta 2: Estudiantes con misma nota en dos actividades diferentes ===");
-        System.out.println(curso.estudiantesConMismaNotaEnDosActividades());
+        System.out.println("Consulta: Estudiantes misma nota en 2 actividades");
+        System.out.println(curso.estudiantesMismaNotaEnDosActividades());
+
+        System.out.println("Consulta: Actividades con entregas incompletas");
+        System.out.println(curso.actividadesConEntregasIncompletas());
+
+        System.out.println("Consulta: Actividades con notas menores a 60");
+        System.out.println(curso.actividadesConNotasMenoresA(60));
+
+        System.out.println("Consulta: Entregas después de 2026-11-01 y sin calificar");
+        System.out.println(curso.entregasDespuesYSinCalificar(LocalDate.of(2026, 11, 1)));
+
+        System.out.println("Consulta: Estudiantes con % entregas > 50");
+        System.out.println(curso.estudiantesConPorcentajeEntregasMayorA(50));
+
+        System.out.println("Consulta: Estudiantes con actividad vencida sin entregar (hoy=2025-01-01)");
+        System.out.println(curso.estudiantesConActividadVencidaSinEntregar(LocalDate.of(2025, 1, 1)));
+
+        System.out.println("Consulta: Cálculos no ejecutables (por faltantes)");
+        System.out.println(curso.calculosNoEjecutables());
+
+        System.out.println("Consulta: Cálculos que involucran A1");
+        System.out.println(curso.calculosQueInvolucranActividad("A1"));
+
+        //Reporte: seleccionar columnas
+        ListaEnlazada<String> actsSel = new ListaEnlazada<>();
+        actsSel.addLast("A1");
+        actsSel.addLast("A3");
+
+        ListaEnlazada<String> calsSel = new ListaEnlazada<>();
+        calsSel.addLast("C1");
+
+        System.out.println("Reportee (A1,A3 + C1)");
+        System.out.println(curso.generarReporte(actsSel, calsSel));
     }
 }

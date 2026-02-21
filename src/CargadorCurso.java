@@ -4,13 +4,11 @@ import java.time.LocalDate;
 
 public class CargadorCurso {
 
-    public static Curso cargarCurso(String archivoEstudiantes, String archivoActividades, String archivoEntregas) throws Exception {
+    public static Curso cargar(String estudiantesFile, String actividadesFile, String entregasFile) throws Exception {
         Curso curso = new Curso();
-
-        cargarEstudiantes(curso, archivoEstudiantes);
-        cargarActividades(curso, archivoActividades);
-        cargarEntregas(curso, archivoEntregas);
-
+        cargarEstudiantes(curso, estudiantesFile);
+        cargarActividades(curso, actividadesFile);
+        cargarEntregas(curso, entregasFile);
         return curso;
     }
 
@@ -26,7 +24,7 @@ public class CargadorCurso {
                 String nombre = p[1].trim();
                 String apellido = p[2].trim();
 
-                curso.getEstudiantes().addPrincipal(new Estudiante(id, nombre, apellido));
+                curso.getEstudiantesEntregas().addPrincipal(new Estudiante(id, nombre, apellido));
             }
         }
     }
@@ -42,8 +40,9 @@ public class CargadorCurso {
                 String id = p[0].trim();
                 String nombre = p[1].trim();
                 LocalDate fecha = LocalDate.parse(p[2].trim());
+                double total = Double.parseDouble(p[3].trim());
 
-                curso.getActividades().addPrincipal(new Actividad(id, nombre, fecha));
+                curso.getActividadesEntregas().addPrincipal(new Actividad(id, nombre, fecha, total));
             }
         }
     }
@@ -59,28 +58,18 @@ public class CargadorCurso {
                 String estId = p[0].trim();
                 String actId = p[1].trim();
                 LocalDate envio = LocalDate.parse(p[2].trim());
-                int nota = Integer.parseInt(p[3].trim());
+
+                Double nota = null;
+                String ns = p[3].trim();
+                if (!ns.equalsIgnoreCase("NA")) nota = Double.parseDouble(ns);
 
                 Entrega e = new Entrega(estId, actId, envio, nota);
 
-                NodoCompuesto<Estudiante, Entrega> estNodo =
-                        curso.getEstudiantes().buscarPrincipal(new Criterio<Estudiante>() {
-                            @Override
-                            public boolean cumple(Estudiante x) {
-                                return x.getId().equals(estId);
-                            }
-                        });
+                NodoCompuesto<Estudiante, Entrega> estNode = curso.buscarEstudiantePorId(estId);
+                NodoCompuesto<Actividad, Entrega> actNode = curso.buscarActividadPorId(actId);
 
-                NodoCompuesto<Actividad, Entrega> actNodo =
-                        curso.getActividades().buscarPrincipal(new Criterio<Actividad>() {
-                            @Override
-                            public boolean cumple(Actividad x) {
-                                return x.getId().equals(actId);
-                            }
-                        });
-
-                if (estNodo != null) curso.getEstudiantes().addToSecondary(estNodo, e);
-                if (actNodo != null) curso.getActividades().addToSecondary(actNodo, e);
+                if (estNode != null) curso.getEstudiantesEntregas().addToSecondary(estNode, e);
+                if (actNode != null) curso.getActividadesEntregas().addToSecondary(actNode, e);
             }
         }
     }
